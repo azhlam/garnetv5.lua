@@ -1,0 +1,579 @@
+-- AzhLam Key System v4 (Dim Backdrop + Snowfall + Aura Glow + Title Shimmer + Focus Glow + Click Press + Sparkle)
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+local LocalPlayer = Players.LocalPlayer
+local DISCORD_LINK = "https://discord.gg/qycypeyTDG"
+local GET_KEY_LINK = "https://discord.gg/qycypeyTDG"
+local REQUIRED_KEY = "LamCoDepZai"
+
+local function runMainScript()
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/bloxfruitsnokey/Redz/refs/heads/main/Garnet/v5.luau"))()
+end
+
+-- Xóa UI cũ nếu chạy lại
+local oldGui = LocalPlayer:FindFirstChild("PlayerGui") and LocalPlayer.PlayerGui:FindFirstChild("AzhLam_Glow_KeyUI")
+if oldGui then oldGui:Destroy() end
+pcall(function()
+	local core = game:GetService("CoreGui")
+	if core:FindFirstChild("AzhLam_Glow_KeyUI") then
+		core.AzhLam_Glow_KeyUI:Destroy()
+	end
+end)
+
+local sg = Instance.new("ScreenGui")
+sg.Name = "AzhLam_Glow_KeyUI"
+sg.ResetOnSpawn = false
+sg.IgnoreGuiInset = true
+sg.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local parentOk = pcall(function()
+	sg.Parent = game:GetService("CoreGui")
+end)
+if not parentOk or not sg.Parent then
+	sg.Parent = LocalPlayer:WaitForChild("PlayerGui")
+end
+
+local function addCorner(inst, px)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, px)
+	c.Parent = inst
+	return c
+end
+
+local function attachPressEffect(btn, stroke, defaultStrokeTransparency)
+	local baseSize = btn.Size
+	local pressedSize = UDim2.new(
+		baseSize.X.Scale,
+		baseSize.X.Offset - 4,
+		baseSize.Y.Scale,
+		baseSize.Y.Offset - 3
+	)
+
+	btn.MouseButton1Down:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = pressedSize
+		}):Play()
+		if stroke then
+			TweenService:Create(stroke, TweenInfo.new(0.08), {
+				Transparency = 0.05
+			}):Play()
+		end
+	end)
+
+	btn.MouseButton1Up:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			Size = baseSize
+		}):Play()
+		if stroke then
+			TweenService:Create(stroke, TweenInfo.new(0.14), {
+				Transparency = defaultStrokeTransparency or 0.45
+			}):Play()
+		end
+	end)
+
+	btn.MouseLeave:Connect(function()
+		TweenService:Create(btn, TweenInfo.new(0.14, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = baseSize
+		}):Play()
+		if stroke then
+			TweenService:Create(stroke, TweenInfo.new(0.14), {
+				Transparency = defaultStrokeTransparency or 0.45
+			}):Play()
+		end
+	end)
+end
+
+local function copyText(txt)
+	local ok = pcall(function()
+		if setclipboard then
+			setclipboard(txt)
+		elseif toclipboard then
+			toclipboard(txt)
+		else
+			error("no clipboard")
+		end
+	end)
+	return ok
+end
+
+-- Nền tối mờ toàn màn hình bên ngoài menu
+local DimBackdrop = Instance.new("Frame")
+DimBackdrop.Name = "DimBackdrop"
+DimBackdrop.Size = UDim2.new(1, 0, 1, 0)
+DimBackdrop.Position = UDim2.new(0, 0, 0, 0)
+DimBackdrop.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+DimBackdrop.BackgroundTransparency = 1
+DimBackdrop.BorderSizePixel = 0
+DimBackdrop.ZIndex = 1
+DimBackdrop.Parent = sg
+
+TweenService:Create(DimBackdrop, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+	BackgroundTransparency = 0.48
+}):Play()
+
+-- Lớp tuyết rơi toàn màn hình
+local SnowLayer = Instance.new("Frame")
+SnowLayer.Name = "SnowLayer"
+SnowLayer.Size = UDim2.new(1, 0, 1, 0)
+SnowLayer.Position = UDim2.new(0, 0, 0, 0)
+SnowLayer.BackgroundTransparency = 1
+SnowLayer.ZIndex = 2
+SnowLayer.Parent = sg
+
+local rng = Random.new()
+
+for i = 1, 28 do
+	local flake = Instance.new("Frame")
+	local sz = rng:NextInteger(3, 6)
+	local startX = rng:NextNumber(0.02, 0.98)
+	local driftX = rng:NextNumber(-0.06, 0.06)
+	local fallTime = rng:NextNumber(3.6, 6.8)
+
+	flake.Size = UDim2.new(0, sz, 0, sz)
+	flake.Position = UDim2.new(startX, 0, rng:NextNumber(-0.2, 0.9), 0)
+	flake.BackgroundColor3 = (i % 5 == 0) and Color3.fromRGB(220, 252, 231) or Color3.fromRGB(255, 255, 255)
+	flake.BackgroundTransparency = rng:NextNumber(0.2, 0.65)
+	flake.BorderSizePixel = 0
+	flake.ZIndex = 2
+	flake.Parent = SnowLayer
+	addCorner(flake, 99)
+
+	task.spawn(function()
+		task.wait(rng:NextNumber(0, 1.5))
+		while flake.Parent do
+			local x0 = rng:NextNumber(0.02, 0.98)
+			local x1 = math.clamp(x0 + driftX, 0.01, 0.99)
+			flake.Position = UDim2.new(x0, 0, -0.05, 0)
+			flake.BackgroundTransparency = rng:NextNumber(0.18, 0.55)
+
+			local fallTween = TweenService:Create(
+				flake,
+				TweenInfo.new(fallTime, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut),
+				{
+					Position = UDim2.new(x1, 0, 1.06, 0),
+					BackgroundTransparency = rng:NextNumber(0.35, 0.78)
+				}
+			)
+			fallTween:Play()
+			fallTween.Completed:Wait()
+		end
+	end)
+end
+
+-- Tiêu đề nổi phía trên khung (có hiệu ứng ánh sáng chạy/nhịp thở)
+local TitleWrap = Instance.new("Frame")
+TitleWrap.Name = "TitleWrap"
+TitleWrap.BackgroundTransparency = 1
+TitleWrap.AnchorPoint = Vector2.new(0.5, 0.5)
+TitleWrap.Position = UDim2.new(0.5, 0, 0.24, 0)
+TitleWrap.Size = UDim2.new(0, 380, 0, 74)
+TitleWrap.ZIndex = 4
+TitleWrap.Parent = sg
+
+local MainTitle = Instance.new("TextLabel")
+MainTitle.BackgroundTransparency = 1
+MainTitle.Size = UDim2.new(1, 0, 0, 44)
+MainTitle.Font = Enum.Font.GothamBlack
+MainTitle.Text = "AZHLAM HUB"
+MainTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+MainTitle.TextSize = 34
+MainTitle.ZIndex = 4
+MainTitle.Parent = TitleWrap
+
+local TitleGrad = Instance.new("UIGradient")
+TitleGrad.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(74, 222, 128)),
+	ColorSequenceKeypoint.new(0.45, Color3.fromRGB(255, 255, 255)),
+	ColorSequenceKeypoint.new(0.7, Color3.fromRGB(163, 230, 53)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(250, 204, 21))
+})
+TitleGrad.Parent = MainTitle
+
+local SubTitle = Instance.new("TextLabel")
+SubTitle.BackgroundTransparency = 1
+SubTitle.Position = UDim2.new(0, 0, 0, 42)
+SubTitle.Size = UDim2.new(1, 0, 0, 22)
+SubTitle.Font = Enum.Font.GothamBold
+SubTitle.Text = "EXCLUSIVE KEY SYSTEM"
+SubTitle.TextColor3 = Color3.fromRGB(210, 255, 225)
+SubTitle.TextSize = 13
+SubTitle.ZIndex = 4
+SubTitle.Parent = TitleWrap
+
+-- Khung chính (có thể kéo di chuyển)
+local Card = Instance.new("Frame")
+Card.Name = "KeyCard"
+Card.AnchorPoint = Vector2.new(0.5, 0.5)
+Card.Position = UDim2.new(0.5, 0, 0.56, 0)
+Card.Size = UDim2.new(0, 260, 0, 185)
+Card.BackgroundColor3 = Color3.fromRGB(24, 26, 33)
+Card.ClipsDescendants = true
+Card.Active = true
+Card.ZIndex = 5
+Card.Parent = sg
+addCorner(Card, 22)
+
+-- Hào quang mờ phía sau khung chính (đi theo vị trí Card)
+local AuraGlow = Instance.new("Frame")
+AuraGlow.Name = "AuraGlow"
+AuraGlow.AnchorPoint = Vector2.new(0.5, 0.5)
+AuraGlow.Position = Card.Position
+AuraGlow.Size = UDim2.new(0, 354, 0, 260)
+AuraGlow.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+AuraGlow.BackgroundTransparency = 0.84
+AuraGlow.BorderSizePixel = 0
+AuraGlow.ZIndex = 3
+AuraGlow.Parent = sg
+addCorner(AuraGlow, 30)
+
+task.spawn(function()
+	while AuraGlow.Parent do
+		local tOut = TweenService:Create(AuraGlow, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+			Size = UDim2.new(0, 366, 0, 272),
+			BackgroundTransparency = 0.78
+		})
+		tOut:Play()
+		tOut.Completed:Wait()
+
+		local tIn = TweenService:Create(AuraGlow, TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+			Size = UDim2.new(0, 350, 0, 256),
+			BackgroundTransparency = 0.87
+		})
+		tIn:Play()
+		tIn.Completed:Wait()
+	end
+end)
+
+-- Hiệu ứng mở khung mượt mà
+TweenService:Create(Card, TweenInfo.new(0.38, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+	Size = UDim2.new(0, 330, 0, 236)
+}):Play()
+
+local CardStroke = Instance.new("UIStroke")
+CardStroke.Thickness = 2
+CardStroke.Color = Color3.fromRGB(255, 255, 255)
+CardStroke.Parent = Card
+
+local CardGlowGrad = Instance.new("UIGradient")
+CardGlowGrad.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(34, 197, 94)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(132, 204, 22)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(250, 204, 21))
+})
+CardGlowGrad.Parent = CardStroke
+
+-- Hiệu ứng hạt lấp lánh bên trong Card
+local SparkleLayer = Instance.new("Frame")
+SparkleLayer.BackgroundTransparency = 1
+SparkleLayer.Size = UDim2.new(1, 0, 1, 0)
+SparkleLayer.ZIndex = 6
+SparkleLayer.Parent = Card
+
+for i = 1, 14 do
+	local dot = Instance.new("Frame")
+	local sz = rng:NextInteger(3, 6)
+	dot.Size = UDim2.new(0, sz, 0, sz)
+	dot.Position = UDim2.new(rng:NextNumber(0.06, 0.94), 0, rng:NextNumber(0.08, 0.92), 0)
+	dot.BackgroundColor3 = (i % 3 == 0) and Color3.fromRGB(250, 204, 21) or Color3.fromRGB(134, 239, 172)
+	dot.BackgroundTransparency = rng:NextNumber(0.2, 0.85)
+	dot.BorderSizePixel = 0
+	dot.ZIndex = 6
+	dot.Parent = SparkleLayer
+	addCorner(dot, 99)
+
+	task.spawn(function()
+		while dot.Parent do
+			local targetPos = UDim2.new(rng:NextNumber(0.06, 0.94), 0, rng:NextNumber(0.08, 0.92), 0)
+			local t1 = TweenService:Create(dot, TweenInfo.new(rng:NextNumber(1.4, 2.6), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+				Position = targetPos,
+				BackgroundTransparency = rng:NextNumber(0.1, 0.35)
+			})
+			t1:Play()
+			t1.Completed:Wait()
+
+			local t2 = TweenService:Create(dot, TweenInfo.new(rng:NextNumber(1.1, 2.2), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+				BackgroundTransparency = 0.95
+			})
+			t2:Play()
+			t2.Completed:Wait()
+		end
+	end)
+end
+
+-- Kéo di chuyển Card mượt trên cả mobile và PC (kèm hào quang sau khung)
+local dragging, dragStart, startPos = false, nil, nil
+Card.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		dragging = true
+		dragStart = input.Position
+		startPos = Card.Position
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				dragging = false
+			end
+		end)
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local delta = input.Position - dragStart
+		local nextPos = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+		Card.Position = nextPos
+		AuraGlow.Position = nextPos
+	end
+end)
+
+-- Ô nhập Key phát sáng viền + sáng rõ khi đang gõ (Focus Glow)
+local InputBoxWrap = Instance.new("Frame")
+InputBoxWrap.Position = UDim2.new(0.5, 0, 0, 24)
+InputBoxWrap.AnchorPoint = Vector2.new(0.5, 0)
+InputBoxWrap.Size = UDim2.new(0, 286, 0, 44)
+InputBoxWrap.BackgroundColor3 = Color3.fromRGB(16, 22, 18)
+InputBoxWrap.ZIndex = 7
+InputBoxWrap.Parent = Card
+addCorner(InputBoxWrap, 12)
+
+local InputStroke = Instance.new("UIStroke")
+InputStroke.Thickness = 1.6
+InputStroke.Color = Color3.fromRGB(74, 222, 128)
+InputStroke.Transparency = 0.25
+InputStroke.Parent = InputBoxWrap
+
+local KeyBox = Instance.new("TextBox")
+KeyBox.BackgroundTransparency = 1
+KeyBox.Size = UDim2.new(1, -20, 1, 0)
+KeyBox.Position = UDim2.new(0, 10, 0, 0)
+KeyBox.Font = Enum.Font.GothamMedium
+KeyBox.PlaceholderText = "Nhập Key tại đây..."
+KeyBox.PlaceholderColor3 = Color3.fromRGB(148, 163, 184)
+KeyBox.Text = ""
+KeyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyBox.TextSize = 14
+KeyBox.ClearTextOnFocus = false
+KeyBox.ZIndex = 8
+KeyBox.Parent = InputBoxWrap
+
+KeyBox.Focused:Connect(function()
+	TweenService:Create(InputBoxWrap, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = UDim2.new(0, 290, 0, 46),
+		BackgroundColor3 = Color3.fromRGB(20, 30, 24)
+	}):Play()
+	TweenService:Create(InputStroke, TweenInfo.new(0.16), {
+		Thickness = 2.2,
+		Transparency = 0.05,
+		Color = Color3.fromRGB(134, 239, 172)
+	}):Play()
+end)
+
+KeyBox.FocusLost:Connect(function()
+	TweenService:Create(InputBoxWrap, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = UDim2.new(0, 286, 0, 44),
+		BackgroundColor3 = Color3.fromRGB(16, 22, 18)
+	}):Play()
+	TweenService:Create(InputStroke, TweenInfo.new(0.16), {
+		Thickness = 1.6,
+		Transparency = 0.25,
+		Color = Color3.fromRGB(74, 222, 128)
+	}):Play()
+end)
+
+-- Nút XÁC MINH phát sáng + luồng sáng quét ngang
+local VerifyBtn = Instance.new("TextButton")
+VerifyBtn.Position = UDim2.new(0.5, 0, 0, 80)
+VerifyBtn.AnchorPoint = Vector2.new(0.5, 0)
+VerifyBtn.Size = UDim2.new(0, 286, 0, 46)
+VerifyBtn.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+VerifyBtn.AutoButtonColor = false
+VerifyBtn.Font = Enum.Font.GothamBlack
+VerifyBtn.Text = "XÁC MINH"
+VerifyBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+VerifyBtn.TextSize = 16
+VerifyBtn.ClipsDescendants = true
+VerifyBtn.ZIndex = 7
+VerifyBtn.Parent = Card
+addCorner(VerifyBtn, 12)
+
+local VerifyGrad = Instance.new("UIGradient")
+VerifyGrad.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 163, 74)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(74, 222, 128)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(22, 163, 74))
+})
+VerifyGrad.Parent = VerifyBtn
+
+local VerifyStroke = Instance.new("UIStroke")
+VerifyStroke.Thickness = 1.5
+VerifyStroke.Color = Color3.fromRGB(187, 247, 208)
+VerifyStroke.Transparency = 0.35
+VerifyStroke.Parent = VerifyBtn
+
+attachPressEffect(VerifyBtn, VerifyStroke, 0.35)
+
+-- Vệt sáng chạy ngang nút XÁC MINH
+local ShineBar = Instance.new("Frame")
+ShineBar.Size = UDim2.new(0.28, 0, 1.6, 0)
+ShineBar.Position = UDim2.new(-0.35, 0, -0.3, 0)
+ShineBar.Rotation = 20
+ShineBar.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+ShineBar.BackgroundTransparency = 0.68
+ShineBar.BorderSizePixel = 0
+ShineBar.ZIndex = 8
+ShineBar.Parent = VerifyBtn
+
+task.spawn(function()
+	while ShineBar.Parent do
+		ShineBar.Position = UDim2.new(-0.35, 0, -0.3, 0)
+		local tween = TweenService:Create(ShineBar, TweenInfo.new(1.35, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+			Position = UDim2.new(1.25, 0, -0.3, 0)
+		})
+		tween:Play()
+		tween.Completed:Wait()
+		task.wait(1.1)
+	end
+end)
+
+-- Hàng 2 nút phụ: GET KEY & VÀO DISCORD
+local GetKeyBtn = Instance.new("TextButton")
+GetKeyBtn.Position = UDim2.new(0, 22, 0, 138)
+GetKeyBtn.Size = UDim2.new(0, 137, 0, 40)
+GetKeyBtn.BackgroundColor3 = Color3.fromRGB(36, 39, 49)
+GetKeyBtn.AutoButtonColor = false
+GetKeyBtn.Font = Enum.Font.GothamBold
+GetKeyBtn.Text = "🔑  GET KEY"
+GetKeyBtn.TextColor3 = Color3.fromRGB(241, 245, 249)
+GetKeyBtn.TextSize = 12
+GetKeyBtn.ZIndex = 7
+GetKeyBtn.Parent = Card
+addCorner(GetKeyBtn, 11)
+
+local GetKeyStroke = Instance.new("UIStroke")
+GetKeyStroke.Thickness = 1.2
+GetKeyStroke.Color = Color3.fromRGB(100, 116, 139)
+GetKeyStroke.Transparency = 0.45
+GetKeyStroke.Parent = GetKeyBtn
+attachPressEffect(GetKeyBtn, GetKeyStroke, 0.45)
+
+local DiscordBtn = Instance.new("TextButton")
+DiscordBtn.Position = UDim2.new(1, -22, 0, 138)
+DiscordBtn.AnchorPoint = Vector2.new(1, 0)
+DiscordBtn.Size = UDim2.new(0, 137, 0, 40)
+DiscordBtn.BackgroundColor3 = Color3.fromRGB(36, 39, 49)
+DiscordBtn.AutoButtonColor = false
+DiscordBtn.Font = Enum.Font.GothamBold
+DiscordBtn.Text = "💬  VÀO DISCORD"
+DiscordBtn.TextColor3 = Color3.fromRGB(241, 245, 249)
+DiscordBtn.TextSize = 12
+DiscordBtn.ZIndex = 7
+DiscordBtn.Parent = Card
+addCorner(DiscordBtn, 11)
+
+local DiscordStroke = Instance.new("UIStroke")
+DiscordStroke.Thickness = 1.2
+DiscordStroke.Color = Color3.fromRGB(100, 116, 139)
+DiscordStroke.Transparency = 0.45
+DiscordStroke.Parent = DiscordBtn
+attachPressEffect(DiscordBtn, DiscordStroke, 0.45)
+
+-- Dòng trạng thái nhỏ phía dưới
+local StatusLbl = Instance.new("TextLabel")
+StatusLbl.BackgroundTransparency = 1
+StatusLbl.Position = UDim2.new(0.5, 0, 0, 188)
+StatusLbl.AnchorPoint = Vector2.new(0.5, 0)
+StatusLbl.Size = UDim2.new(1, -24, 0, 32)
+StatusLbl.Font = Enum.Font.GothamMedium
+StatusLbl.Text = "Kéo khung để di chuyển • Nhập key để mở"
+StatusLbl.TextColor3 = Color3.fromRGB(148, 163, 184)
+StatusLbl.TextSize = 12
+StatusLbl.TextWrapped = true
+StatusLbl.ZIndex = 7
+StatusLbl.Parent = Card
+
+-- Xoay gradient viền phát sáng & trượt ánh sáng tiêu đề
+RunService.RenderStepped:Connect(function(dt)
+	if not sg.Parent then return end
+	CardGlowGrad.Rotation = (CardGlowGrad.Rotation + dt * 65) % 360
+	VerifyGrad.Rotation = (VerifyGrad.Rotation + dt * 90) % 360
+	TitleGrad.Rotation = (TitleGrad.Rotation + dt * 38) % 360
+end)
+
+-- Sự kiện nút GET KEY
+GetKeyBtn.MouseButton1Click:Connect(function()
+	if copyText(GET_KEY_LINK) then
+		StatusLbl.TextColor3 = Color3.fromRGB(134, 239, 172)
+		StatusLbl.Text = "Đã copy link Get Key! Dán vào trình duyệt."
+	else
+		StatusLbl.TextColor3 = Color3.fromRGB(250, 204, 21)
+		StatusLbl.Text = "Link Get Key: " .. GET_KEY_LINK
+	end
+end)
+
+-- Sự kiện nút VÀO DISCORD
+DiscordBtn.MouseButton1Click:Connect(function()
+	if copyText(DISCORD_LINK) then
+		StatusLbl.TextColor3 = Color3.fromRGB(134, 239, 172)
+		StatusLbl.Text = "Đã copy link Discord AzhLam!"
+	else
+		StatusLbl.TextColor3 = Color3.fromRGB(250, 204, 21)
+		StatusLbl.Text = "Discord: " .. DISCORD_LINK
+	end
+end)
+
+-- Sự kiện nút XÁC MINH
+VerifyBtn.MouseButton1Click:Connect(function()
+	local entered = KeyBox.Text:gsub("^%s+", ""):gsub("%s+$", "")
+	if entered == REQUIRED_KEY then
+		StatusLbl.TextColor3 = Color3.fromRGB(74, 222, 128)
+		StatusLbl.Text = "Key hợp lệ! Đang mở AzhLam Hub..."
+		AuraGlow.BackgroundColor3 = Color3.fromRGB(74, 222, 128)
+		TweenService:Create(AuraGlow, TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			Size = UDim2.new(0, 420, 0, 310),
+			BackgroundTransparency = 0.65
+		}):Play()
+		TweenService:Create(DimBackdrop, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			BackgroundTransparency = 1
+		}):Play()
+		local fadeOut = TweenService:Create(Card, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Size = UDim2.new(0, 10, 0, 10),
+			BackgroundTransparency = 1
+		})
+		fadeOut:Play()
+		fadeOut.Completed:Wait()
+		sg:Destroy()
+		runMainScript()
+	else
+		InputStroke.Color = Color3.fromRGB(248, 113, 113)
+		AuraGlow.BackgroundColor3 = Color3.fromRGB(248, 113, 113)
+		TweenService:Create(AuraGlow, TweenInfo.new(0.12), {
+			BackgroundTransparency = 0.72
+		}):Play()
+		StatusLbl.TextColor3 = Color3.fromRGB(248, 113, 113)
+		StatusLbl.Text = "Sai key rồi! Bấm GET KEY hoặc VÀO DISCORD."
+		local baseCardPos = Card.Position
+		local shakeA = TweenService:Create(Card, TweenInfo.new(0.06), { Position = baseCardPos + UDim2.fromOffset(-8, 0) })
+		local shakeB = TweenService:Create(Card, TweenInfo.new(0.06), { Position = baseCardPos + UDim2.fromOffset(8, 0) })
+		local shakeC = TweenService:Create(Card, TweenInfo.new(0.06), { Position = baseCardPos })
+		shakeA:Play(); shakeA.Completed:Wait()
+		shakeB:Play(); shakeB.Completed:Wait()
+		shakeC:Play()
+		task.delay(1.2, function()
+			if InputStroke then
+				InputStroke.Color = Color3.fromRGB(74, 222, 128)
+			end
+			if AuraGlow then
+				AuraGlow.BackgroundColor3 = Color3.fromRGB(34, 197, 94)
+				TweenService:Create(AuraGlow, TweenInfo.new(0.25), {
+					BackgroundTransparency = 0.84
+				}):Play()
+			end
+		end)
+	end
+end)
