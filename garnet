@@ -6,7 +6,7 @@ local RunService = game:GetService("RunService")
 
 local LocalPlayer = Players.LocalPlayer
 local DISCORD_LINK = "https://discord.gg/qycypeyTDG"
-local GET_KEY_LINK = "https://lootdest.org/s?qkWly6sU"
+local GET_KEY_LINK = "https://sitetop.net/j1uqBs"
 local REQUIRED_KEY = "-AZHLAM-FREE-FJNK7A28-"
 
 local function runMainScript()
